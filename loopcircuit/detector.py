@@ -45,7 +45,10 @@ def normalize_error_signature(error: str) -> str:
     s = re.sub(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?', 'TIMESTAMP', s)
     # Strip excessive whitespace
     s = re.sub(r'\s+', ' ', s).strip()
-    return s[:150]
+    if len(s) <= 150:
+        return s
+    tail_digest = hashlib.sha256(s[136:].encode("utf-8")).hexdigest()[:8]
+    return f"{s[:136]}..#{tail_digest}"
 
 
 class ThrashDetector:

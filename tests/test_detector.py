@@ -84,3 +84,18 @@ def test_error_vortex_detection():
     assert thrashed is True
     assert t_type == ThrashType.ERROR_VORTEX
     assert details["consecutive_errors"] == 3
+
+
+def test_long_error_signatures_distinguish_progress_without_false_vortex():
+    detector = ThrashDetector(max_consecutive_errors=3)
+    prefix = "Exit code 1: " + ("x" * 135)
+    for idx, fail_count in enumerate([3, 2, 1], start=1):
+        detector.record_action(ActionRecord(
+            step_index=idx,
+            tool_name="run_command",
+            arguments={"command": "python -m unittest"},
+            result=None,
+            error=f"{prefix} FAILED (failures={fail_count})",
+            action_hash=f"run_{idx}",
+        ))
+        assert detector.detect_thrash()[0] is False
